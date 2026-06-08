@@ -1,8 +1,10 @@
-// TechgroveX Contact Page — Luminous Gradient Design
+// TechgroveX Contact Page — Luminous Gradient Design with Database Integration
 import { useEffect, useRef, useState } from "react";
-import { Mail, Phone, MapPin, Clock, CheckCircle, Send } from "lucide-react";
+import { Mail, Phone, MapPin, Clock, CheckCircle, Send, AlertCircle } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { trpc } from "@/lib/trpc";
+import { toast } from "sonner";
 
 function useScrollReveal() {
   const ref = useRef<HTMLDivElement>(null);
@@ -41,12 +43,44 @@ const services = [
 
 export default function Contact() {
   const [formState, setFormState] = useState({
-    name: "", email: "", phone: "", company: "", service: "", budget: "", message: "", submitted: false,
+    name: "", email: "", phone: "", company: "", service: "", message: "", submitted: false, error: "",
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const submitMutation = trpc.contact.submit.useMutation({
+    onSuccess: () => {
+      toast.success("Thank you! We'll be in touch within 24 hours.");
+      setFormState(prev => ({ ...prev, submitted: true }));
+      setTimeout(() => {
+        setFormState(prev => ({ ...prev, submitted: false, name: "", email: "", phone: "", company: "", service: "", message: "", error: "" }));
+      }, 5000);
+    },
+    onError: (error) => {
+      toast.error(error.message || "Failed to submit form. Please try again.");
+      setFormState(prev => ({ ...prev, error: error.message || "Submission failed" }));
+    },
+  });
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setFormState(prev => ({ ...prev, [name]: value, error: "" }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setFormState(prev => ({ ...prev, submitted: true }));
+    
+    if (!formState.name || !formState.email || !formState.service || !formState.message) {
+      setFormState(prev => ({ ...prev, error: "Please fill in all required fields" }));
+      return;
+    }
+
+    submitMutation.mutate({
+      name: formState.name,
+      email: formState.email,
+      phone: formState.phone || undefined,
+      company: formState.company || undefined,
+      service: formState.service,
+      message: formState.message,
+    });
   };
 
   return (
@@ -148,101 +182,64 @@ export default function Contact() {
                     </div>
                   ) : (
                     <form onSubmit={handleSubmit} className="space-y-5">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                      {formState.error && (
+                        <div className="flex items-center gap-3 p-4 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
+                          <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0" />
+                          <p className="text-sm text-red-700 dark:text-red-300 font-['DM_Sans']">{formState.error}</p>
+                        </div>
+                      )}
+
+                      <div className="grid sm:grid-cols-2 gap-5">
                         <div>
-                          <label className="block text-sm font-semibold font-['DM_Sans'] text-gray-700 dark:text-gray-300 mb-2">Full Name *</label>
-                          <input
-                            type="text"
-                            required
-                            value={formState.name}
-                            onChange={e => setFormState(p => ({ ...p, name: e.target.value }))}
-                            placeholder="John Smith"
-                            className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#050B1F] text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 font-['DM_Sans'] text-sm transition-colors"
-                          />
+                          <label className="block text-sm font-semibold text-gray-900 dark:text-white mb-2 font-['Sora']">Full Name *</label>
+                          <input type="text" name="name" value={formState.name} onChange={handleChange} placeholder="John Doe" className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#050B1F] text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 font-['DM_Sans']" />
                         </div>
                         <div>
-                          <label className="block text-sm font-semibold font-['DM_Sans'] text-gray-700 dark:text-gray-300 mb-2">Email Address *</label>
-                          <input
-                            type="email"
-                            required
-                            value={formState.email}
-                            onChange={e => setFormState(p => ({ ...p, email: e.target.value }))}
-                            placeholder="john@company.com"
-                            className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#050B1F] text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 font-['DM_Sans'] text-sm transition-colors"
-                          />
+                          <label className="block text-sm font-semibold text-gray-900 dark:text-white mb-2 font-['Sora']">Email Address *</label>
+                          <input type="email" name="email" value={formState.email} onChange={handleChange} placeholder="john@company.com" className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#050B1F] text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 font-['DM_Sans']" />
                         </div>
                       </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+
+                      <div className="grid sm:grid-cols-2 gap-5">
                         <div>
-                          <label className="block text-sm font-semibold font-['DM_Sans'] text-gray-700 dark:text-gray-300 mb-2">Phone Number</label>
-                          <input
-                            type="tel"
-                            value={formState.phone}
-                            onChange={e => setFormState(p => ({ ...p, phone: e.target.value }))}
-                            placeholder="+1 (555) 000-0000"
-                            className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#050B1F] text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 font-['DM_Sans'] text-sm transition-colors"
-                          />
+                          <label className="block text-sm font-semibold text-gray-900 dark:text-white mb-2 font-['Sora']">Phone Number</label>
+                          <input type="tel" name="phone" value={formState.phone} onChange={handleChange} placeholder="+1 (555) 123-4567" className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#050B1F] text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 font-['DM_Sans']" />
                         </div>
                         <div>
-                          <label className="block text-sm font-semibold font-['DM_Sans'] text-gray-700 dark:text-gray-300 mb-2">Company Name</label>
-                          <input
-                            type="text"
-                            value={formState.company}
-                            onChange={e => setFormState(p => ({ ...p, company: e.target.value }))}
-                            placeholder="Your Company"
-                            className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#050B1F] text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 font-['DM_Sans'] text-sm transition-colors"
-                          />
+                          <label className="block text-sm font-semibold text-gray-900 dark:text-white mb-2 font-['Sora']">Company Name</label>
+                          <input type="text" name="company" value={formState.company} onChange={handleChange} placeholder="Your Company" className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#050B1F] text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 font-['DM_Sans']" />
                         </div>
                       </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                        <div>
-                          <label className="block text-sm font-semibold font-['DM_Sans'] text-gray-700 dark:text-gray-300 mb-2">Service Needed *</label>
-                          <select
-                            required
-                            value={formState.service}
-                            onChange={e => setFormState(p => ({ ...p, service: e.target.value }))}
-                            className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#050B1F] text-gray-900 dark:text-white focus:outline-none focus:border-blue-500 font-['DM_Sans'] text-sm transition-colors"
-                          >
-                            <option value="">Select a service</option>
-                            {services.map(s => <option key={s} value={s}>{s}</option>)}
-                          </select>
-                        </div>
-                        <div>
-                          <label className="block text-sm font-semibold font-['DM_Sans'] text-gray-700 dark:text-gray-300 mb-2">Project Budget</label>
-                          <select
-                            value={formState.budget}
-                            onChange={e => setFormState(p => ({ ...p, budget: e.target.value }))}
-                            className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#050B1F] text-gray-900 dark:text-white focus:outline-none focus:border-blue-500 font-['DM_Sans'] text-sm transition-colors"
-                          >
-                            <option value="">Select budget range</option>
-                            <option value="<10k">Less than $10,000</option>
-                            <option value="10k-50k">$10,000 - $50,000</option>
-                            <option value="50k-100k">$50,000 - $100,000</option>
-                            <option value="100k-500k">$100,000 - $500,000</option>
-                            <option value=">500k">$500,000+</option>
-                          </select>
-                        </div>
-                      </div>
+
                       <div>
-                        <label className="block text-sm font-semibold font-['DM_Sans'] text-gray-700 dark:text-gray-300 mb-2">Project Details *</label>
-                        <textarea
-                          required
-                          rows={5}
-                          value={formState.message}
-                          onChange={e => setFormState(p => ({ ...p, message: e.target.value }))}
-                          placeholder="Tell us about your project, goals, timeline, and any specific requirements..."
-                          className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#050B1F] text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 font-['DM_Sans'] text-sm resize-none transition-colors"
-                        />
+                        <label className="block text-sm font-semibold text-gray-900 dark:text-white mb-2 font-['Sora']">Service of Interest *</label>
+                        <select name="service" value={formState.service} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#050B1F] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-['DM_Sans']">
+                          <option value="">Select a service...</option>
+                          {services.map(svc => <option key={svc} value={svc}>{svc}</option>)}
+                        </select>
                       </div>
-                      <button
-                        type="submit"
-                        className="w-full flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-gradient-to-r from-blue-700 to-blue-500 text-white font-bold font-['Sora'] shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50 hover:-translate-y-0.5 transition-all duration-200"
-                      >
-                        <Send className="w-5 h-5" />
-                        Send Message & Get Free Quote
+
+                      <div>
+                        <label className="block text-sm font-semibold text-gray-900 dark:text-white mb-2 font-['Sora']">Message *</label>
+                        <textarea name="message" value={formState.message} onChange={handleChange} placeholder="Tell us about your project, requirements, or any questions you have..." rows={5} className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#050B1F] text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 font-['DM_Sans'] resize-none" />
+                      </div>
+
+                      <button type="submit" disabled={submitMutation.isPending} className="w-full px-6 py-4 rounded-xl bg-gradient-to-r from-blue-700 to-blue-500 text-white font-bold font-['Sora'] text-lg shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50 hover:-translate-y-1 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                        {submitMutation.isPending ? (
+                          <>
+                            <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                            Sending...
+                          </>
+                        ) : (
+                          <>
+                            <Send className="w-5 h-5" />
+                            Send Message
+                          </>
+                        )}
                       </button>
-                      <p className="text-xs text-center text-gray-400 font-['DM_Sans']">
-                        By submitting this form, you agree to our Privacy Policy. We'll respond within 24 hours.
+
+                      <p className="text-xs text-gray-500 dark:text-gray-400 font-['DM_Sans'] text-center">
+                        We respect your privacy. Your information will only be used to contact you about your inquiry.
                       </p>
                     </form>
                   )}
@@ -254,34 +251,30 @@ export default function Contact() {
       </section>
 
       {/* Offices */}
-      <section className="py-20 bg-gray-50 dark:bg-[#0A0F1E]">
+      <section className="py-24 bg-gray-50 dark:bg-[#0A0F1E]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <RevealSection>
-            <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold font-['Sora'] text-gray-900 dark:text-white mb-4">
-                Our Global <span className="tgx-gradient-text">Offices</span>
+            <div className="text-center mb-16">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-sm font-['DM_Sans'] mb-4">
+                <MapPin className="w-4 h-4" />
+                Our Offices
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-bold font-['Sora'] text-gray-900 dark:text-white mb-4">
+                Connect With Us <span className="tgx-gradient-text">Globally</span>
               </h2>
             </div>
           </RevealSection>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {offices.map((office, i) => (
               <RevealSection key={office.city} delay={i * 80}>
                 <div className="bg-white dark:bg-[#0D1B3E] rounded-2xl p-6 border border-gray-100 dark:border-white/10 tgx-card-hover">
-                  <div className="text-3xl mb-3">{office.flag}</div>
-                  <h3 className="text-base font-bold font-['Sora'] text-gray-900 dark:text-white mb-3">{office.city}</h3>
-                  <div className="space-y-2 text-sm font-['DM_Sans']">
-                    <div className="flex items-start gap-2 text-gray-500 dark:text-gray-400">
-                      <MapPin className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-blue-500" />
-                      {office.address}
-                    </div>
-                    <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400">
-                      <Phone className="w-3.5 h-3.5 flex-shrink-0 text-blue-500" />
-                      <a href={`tel:${office.phone}`} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">{office.phone}</a>
-                    </div>
-                    <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400">
-                      <Mail className="w-3.5 h-3.5 flex-shrink-0 text-blue-500" />
-                      <a href={`mailto:${office.email}`} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">{office.email}</a>
-                    </div>
+                  <div className="text-3xl mb-4">{office.flag}</div>
+                  <h3 className="text-lg font-bold font-['Sora'] text-gray-900 dark:text-white mb-3">{office.city}</h3>
+                  <div className="space-y-2 text-sm text-gray-600 dark:text-gray-400 font-['DM_Sans']">
+                    <p>{office.address}</p>
+                    <a href={`tel:${office.phone}`} className="text-blue-600 dark:text-blue-400 hover:underline block">{office.phone}</a>
+                    <a href={`mailto:${office.email}`} className="text-blue-600 dark:text-blue-400 hover:underline block">{office.email}</a>
                   </div>
                 </div>
               </RevealSection>
