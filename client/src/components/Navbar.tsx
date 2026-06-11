@@ -40,15 +40,17 @@ export default function Navbar() {
           <div className="flex items-center justify-between h-16 lg:h-20">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-2 group">
-              <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-blue-500/30 group-hover:shadow-blue-500/50 transition-shadow">
-                <span className="text-white font-bold text-lg font-['Space_Grotesk']">T</span>
-              </div>
+              <img 
+                src="/manus-storage/techgrovex_logo_extracted_ae861b88.webp" 
+                alt="TechgroveX Logo" 
+                className="h-10 w-auto transition-transform group-hover:scale-105"
+              />
               <span className={`font-bold text-xl font-['Sora'] transition-colors ${
                 scrolled || !isHomePage
                   ? "text-gray-900 dark:text-white"
                   : "text-white"
               }`}>
-                Techgrove<span className="tgx-gradient-text">X</span>
+                Techgrove<span style={{color: '#00CC00'}}>X</span>
               </span>
             </Link>
 
@@ -65,7 +67,7 @@ export default function Navbar() {
                     href={item.href}
                     className={`flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium font-['DM_Sans'] transition-all duration-200 ${
                       scrolled || !isHomePage
-                        ? "text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20"
+                        ? "text-gray-700 dark:text-gray-200 hover:text-green-600 dark:hover:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20"
                         : "text-white/90 hover:text-white hover:bg-white/10"
                     }`}
                   >

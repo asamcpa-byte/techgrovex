@@ -199,7 +199,8 @@ export default function Home() {
             <div className="flex flex-col sm:flex-row gap-4">
               <Link
                 href="/contact"
-                className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-gradient-to-r from-blue-700 to-blue-500 text-white font-semibold font-['Sora'] text-lg shadow-2xl shadow-blue-500/40 hover:shadow-blue-500/60 hover:-translate-y-1 transition-all duration-200"
+                className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-gradient-to-r from-green-600 to-green-500 text-black font-semibold font-['Sora'] text-lg shadow-2xl shadow-green-500/40 hover:shadow-green-500/60 hover:-translate-y-1 transition-all duration-200"
+                style={{backgroundColor: '#00CC00', color: '#1a1a1a'}}
               >
                 Book Free Consultation
                 <ArrowRight className="w-5 h-5" />
@@ -258,7 +259,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <RevealSection>
             <div className="text-center mb-16">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-sm font-['DM_Sans'] mb-4">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 text-sm font-['DM_Sans'] mb-4">
                 <Code className="w-4 h-4" />
                 Our Services
               </div>
@@ -402,7 +403,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <RevealSection>
             <div className="text-center mb-16">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-sm font-['DM_Sans'] mb-4">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 text-sm font-['DM_Sans'] mb-4">
                 <Code className="w-4 h-4" />
                 Technology Stack
               </div>
@@ -435,7 +436,7 @@ export default function Home() {
           </div>
 
           <div className="text-center mt-10">
-            <Link href="/technologies" className="inline-flex items-center gap-2 text-blue-600 dark:text-blue-400 font-semibold font-['DM_Sans'] hover:gap-3 transition-all">
+            <Link href="/technologies" className="inline-flex items-center gap-2 text-green-600 dark:text-green-400 font-semibold font-['DM_Sans'] hover:gap-3 transition-all">
               View Full Technology Stack <ChevronRight className="w-4 h-4" />
             </Link>
           </div>
@@ -447,7 +448,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <RevealSection>
             <div className="text-center mb-16">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-sm font-['DM_Sans'] mb-4">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 text-sm font-['DM_Sans'] mb-4">
                 <Globe className="w-4 h-4" />
                 Industries We Serve
               </div>
@@ -478,7 +479,7 @@ export default function Home() {
                          ind.name === "Real Estate" ? "🏢" : "🚀"}
                       </span>
                     </div>
-                    <h3 className="text-base font-bold font-['Sora'] text-gray-900 dark:text-white mb-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                    <h3 className="text-base font-bold font-['Sora'] text-gray-900 dark:text-white mb-2 group-hover:text-green-600 dark:group-hover:text-green-400 transition-colors">
                       {ind.name}
                     </h3>
                     <p className="text-gray-500 dark:text-gray-400 text-xs font-['DM_Sans'] leading-relaxed">
